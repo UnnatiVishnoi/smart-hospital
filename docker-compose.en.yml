@@ -1,0 +1,14 @@
+# Local English build override: builds backend and frontend from the
+# translated sources in this directory while reusing the existing db volume.
+services:
+  backend:
+    image: gimao-backend:en
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+
+  nginx:
+    image: gimao-nginx:en
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.en

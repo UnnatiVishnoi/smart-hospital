@@ -1,0 +1,20 @@
+Django>=4.2,<5.0
+djangorestframework>=3.14.0
+django-filter>=23.0
+django-crontab==0.7.1
+mysqlclient>=2.2.0
+Pillow
+django-cors-headers>=4.0.0
+python-dotenv>=1.0.0
+drf-yasg>=1.21.7
+openpyxl>=3.1.0
+qrcode[pil]>=7.4
+requests>=2.31.0
+pypdf>=4.0.0
+locust
+
+# --- Tests ---
+pytest>=7.4.0
+pytest-django>=4.5.0
+factory-boy>=3.3.0
+pytest-cov>=5.0.0
