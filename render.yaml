@@ -17,8 +17,8 @@ services:
     plan: 0.5c-512mb
     buildCommand: |
       cd frontend && npm ci --no-audit --no-fund && VUE_APP_STATIC_PREFIX=/static/ npm run build
-      cd ../backend && pip install -r requirements.txt && python manage.py collectstatic --noinput
-    preDeployCommand: cd backend && python manage.py migrate --noinput
+      cd ../backend && pip install -r requirements.txt && SERVE_FRONTEND=true python manage.py collectstatic --noinput
+    preDeployCommand: cd backend && python manage.py migrate --noinput && python manage.py init_data
     startCommand: cd backend && gunicorn gimao.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
     healthCheckPath: /health/
     disk:
@@ -34,6 +34,10 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: NODE_VERSION
+        value: "18.20.8"
       - key: SERVE_FRONTEND
         value: "true"
       - key: MEDIA_ROOT
@@ -65,5 +69,7 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
+      - key: PYTHON_VERSION
+        value: "3.11.9"
       - key: AI_API_KEY
         sync: false
