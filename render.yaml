@@ -1,0 +1,69 @@
+# SmartHospital Render Blueprint
+# Single Django web service serves both the REST API and the built Vue 3 SPA
+# (via WhiteNoise), backed by managed PostgreSQL and a persistent media disk.
+# Secrets are generated or supplied in the Render Dashboard — never commit them.
+
+databases:
+  - name: smarthospital-db
+    plan: 0.1c-256mb
+    diskSizeGB: 5
+    databaseName: smarthospital
+    user: smarthospital
+
+services:
+  - type: web
+    name: smarthospital-web
+    runtime: python
+    plan: 0.5c-512mb
+    buildCommand: |
+      cd frontend && npm ci --no-audit --no-fund && VUE_APP_STATIC_PREFIX=/static/ npm run build
+      cd ../backend && pip install -r requirements.txt && python manage.py collectstatic --noinput
+    preDeployCommand: cd backend && python manage.py migrate --noinput
+    startCommand: cd backend && gunicorn gimao.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /health/
+    disk:
+      name: smarthospital-media
+      mountPath: /app/media
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smarthospital-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: MEDIA_ROOT
+        value: /app/media
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: AI_MODEL
+        value: llama-3.1-8b-instant
+      - key: AI_TIMEOUT_SECONDS
+        value: "8"
+      - key: AI_RATE_LIMIT_PER_HOUR
+        value: "30"
+
+  - type: cron
+    name: smarthospital-scheduler
+    runtime: python
+    plan: 0.5c-512mb
+    schedule: "0 */12 * * *"
+    buildCommand: cd backend && pip install -r requirements.txt
+    startCommand: cd backend && python manage.py run_scheduled_tasks
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smarthospital-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: AI_API_KEY
+        sync: false

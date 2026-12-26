@@ -1,7 +1,20 @@
 import os
 from django.shortcuts import render
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.conf import settings
+
+
+def health_view(request):
+    """Lightweight health endpoint for Render and load balancers."""
+    return JsonResponse({'status': 'ok', 'service': 'SmartHospital'})
+
+
+def spa_view(request):
+    """Serve the built Vue 3 SPA for non-API routes when SERVE_FRONTEND is enabled."""
+    index = settings.BASE_DIR.parent / 'frontend' / 'dist' / 'index.html'
+    if not index.is_file():
+        return HttpResponse('Frontend build is missing', status=503)
+    return HttpResponse(index.read_text(encoding='utf-8'), content_type='text/html; charset=utf-8')
 
 def home_view(request):
     """

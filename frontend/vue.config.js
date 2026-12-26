@@ -3,6 +3,7 @@ const { defineConfig } = require('@vue/cli-service')
 const proxyTarget = process.env.VUE_APP_PROXY_TARGET || 'http://localhost:8000'
 
 module.exports = defineConfig({
+  publicPath: process.env.VUE_APP_STATIC_PREFIX || '/',
   devServer: {
     client: {
       overlay: {
